@@ -32,22 +32,17 @@ OPENAI_API_KEY=your_key_here
 REDIS_URL=redis://localhost:6379
 ```
 
-3. **Start services**:
+3. **Start everything**:
 ```bash
 docker compose up
 ```
 
-4. **Seed the database (one time)**:
-```bash
-# Install uv if not already installed
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Install dependencies
-uv sync
-
-# Seed db
-uv run python seed.py
-```
+That's it! The application will automatically:
+- Build the Docker images  
+- Start Redis with RedisInsight
+- Check if data exists in Redis
+- Download and seed the NFCorpus dataset if needed  
+- Start the Streamlit interface at http://localhost:8501
 
 ### Access the Application
 
@@ -59,7 +54,14 @@ uv run python seed.py
 
 ![Database Interface](./resources/db_example.png)
 
-> **Note**: Data will be available in the database after running the seed script
+### Auto-Seeding
+
+The application automatically handles data management:
+- **First Run**: Downloads NFCorpus dataset using `redis_retrieval_optimizer`
+- **Subsequent Runs**: Detects existing data and skips seeding
+- **Manual Reset**: Use `docker compose down -v` to clear data and re-seed
+
+The seeding process is completely automated - no manual scripts needed!
 
 
 ### Managing Services
@@ -100,11 +102,14 @@ Adjust RRF parameters in the sidebar:
 ## Architecture
 
 ```
+```
 app/
 ├── config.py          # Configuration management
+├── auto_seed.py       # Auto-seeding with BEIR data
 ├── rrf_search.py      # RRF implementation & search engine
 ├── rag_engine.py      # RAG pipeline with OpenAI
 └── main.py            # Streamlit interface
+```
 
 seed.py                # Data loading script
 docker-compose.yml     # Docker orchestration

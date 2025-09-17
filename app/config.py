@@ -26,11 +26,6 @@ class Config:
     # Index
     index_name: str = os.getenv("INDEX_NAME", "healthcare_rag")
 
-    # Data paths
-    corpus_path: str = "beir_datasets/nfcorpus/corpus.jsonl"
-    queries_path: str = "beir_datasets/nfcorpus/queries.jsonl"
-    qrels_path: str = "beir_datasets/nfcorpus/qrels"
-
     # Search parameters
     default_k: int = 60
     default_alpha: float = 0.7

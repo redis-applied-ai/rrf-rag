@@ -18,6 +18,29 @@ pip-delete-this-directory.txt
 nosetests.xml
 coverage.xml
 *.cover
+
+# Development files
+.vscode
+.venv
+venv/
+.env.local
+.env.*.local
+
+# uv files (no longer needed)
+uv.lock
+.uv/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Local data and logs
+data/
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
 *.log
 .git
 .mypy_cache

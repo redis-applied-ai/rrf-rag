@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 from redisvl.index import SearchIndex
 
+from app.auto_seed import auto_seed_if_needed
 from app.config import config
 from app.rag_engine import RAGEngine
 from app.rrf_search import RRFSearchEngine
@@ -22,8 +23,13 @@ def initialize_system():
         st.stop()
 
     try:
-        with st.spinner("Connecting to Redis index..."):
-            # Connect to existing Redis index
+        with st.spinner("Checking Redis index and auto-seeding if needed..."):
+            # Auto-seed if index doesn't exist
+            if not auto_seed_if_needed():
+                st.error("Failed to initialize or seed the Redis index.")
+                st.stop()
+
+            # Connect to Redis index
             index = SearchIndex.from_existing(
                 config.index_name, redis_url=config.redis_url
             )
@@ -38,13 +44,14 @@ def initialize_system():
     except Exception as e:
         st.error(
             f"""
-        Failed to connect to Redis index. Please make sure you have run the seed script first:
-
-        ```bash
-        uv run python seed.py
-        ```
+        Failed to connect to Redis index or auto-seed data.
 
         Error: {str(e)}
+
+        Please check that:
+        1. Redis is running and accessible at {config.redis_url}
+        2. The redis_retrieval_optimizer package is installed
+        3. You have an internet connection to download BEIR data
         """
         )
         st.stop()
