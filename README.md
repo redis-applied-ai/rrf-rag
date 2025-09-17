@@ -1,14 +1,10 @@
 # Healthcare RAG Demo with Redis & RRF
 
-A production-ready healthcare RAG (Retrieval Augmented Generation) system demonstrating advanced hybrid search with Reciprocal Rank Fusion (RRF) using Redis as the vector database.
+A healthcare RAG (Retrieval Augmented Generation) system demonstrating advanced hybrid search with Reciprocal Rank Fusion (RRF) using Redis as the vector database.
 
-## Features
+## Data
 
-- **Hybrid Search**: Combines vector similarity and full-text search using RRF
-- **Healthcare Domain**: Specialized for nutrition and medical research queries
-- **Performance Metrics**: Comprehensive evaluation with redis-retrieval-optimizer
-- **Interactive Demo**: Streamlit web interface with real-time comparisons
-- **Production Ready**: Clean architecture with proper dependency management
+This example uses the [NFCorpus](https://www.cl.uni-heidelberg.de/statnlpgroup/nfcorpus/) dataset for Medical Information Retrieval as the data loaded into the RAG system.
 
 ## Quick Start
 
@@ -26,24 +22,7 @@ git clone <repository>
 cd rrf-rag
 ```
 
-2. **Install with uv**:
-```bash
-# Install uv if not already installed
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Install dependencies
-uv sync
-```
-
-3. **Setup Redis Stack**:
-```bash
-# Using Docker (recommended)
-docker run -d --name redis-stack -p 6379:6379 redis/redis-stack-server:latest
-
-# Or install locally - see https://redis.io/docs/getting-started/install-stack/
-```
-
-4. **Configure environment**:
+2. **Configure environment**:
 ```bash
 # Copy environment template  
 cp env.example .env
@@ -51,52 +30,46 @@ cp env.example .env
 # Edit .env with your credentials
 OPENAI_API_KEY=your_key_here
 REDIS_URL=redis://localhost:6379
-
-# Test your setup
-python test_setup.py
 ```
 
-### Run the Demo
-
+3. **Start services**:
 ```bash
-# First, seed the data into Redis (one-time setup)
-uv run python seed.py
-
-# Then run the Streamlit demo
-uv run streamlit run run_streamlit.py
+docker compose up
 ```
 
-Visit `http://localhost:8501` to access the demo.
-
-## Docker Setup (Recommended)
-
-For the easiest setup, use Docker Compose which includes Redis and the application:
-
+4. **Seed the database (one time)**:
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd rrf-rag
+# Install uv if not already installed
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Copy and edit environment file
-cp env.example .env
-# Edit .env with your OpenAI API key
+# Install dependencies
+uv sync
 
-# Start services (Redis + App)
-docker compose up -d
-
-# Seed the data (one-time setup)
+# Seed db
 uv run python seed.py
-
-# Access the application at http://localhost:8501
-# Redis web interface available at http://localhost:8001
 ```
 
-To stop the services:
+### Access the Application
+
+**Demo Interface**: Visit `http://localhost:8501` to access the Streamlit demo
+
+![Demo Interface](./resources/ui_example.png)
+
+**Database GUI**: Visit `http://localhost:8001` to access the RedisInsight interface
+
+![Database Interface](./resources/db_example.png)
+
+> **Note**: Data will be available in the database after running the seed script
+
+
+### Managing Services
+
+**Stop services**:
 ```bash
 docker compose down
 ```
 
-To rebuild after code changes:
+**Rebuild after code changes**:
 ```bash
 docker compose up -d --build
 ```
@@ -107,11 +80,9 @@ docker compose up -d --build
 
 Ask healthcare questions and get AI responses with source citations:
 
-```
-"What are the effects of statins on breast cancer?"
-"How does phosphorus affect cardiovascular health?"
-"What foods help prevent asthma?"
-```
+- "What are the effects of statins on breast cancer?"
+- "How does phosphorus affect cardiovascular health?"
+- "What foods help prevent asthma?"
 
 ### Search Method Comparison
 
@@ -133,11 +104,11 @@ app/
 ├── config.py          # Configuration management
 ├── rrf_search.py      # RRF implementation & search engine
 ├── rag_engine.py      # RAG pipeline with OpenAI
-└── main.py           # Streamlit interface
+└── main.py            # Streamlit interface
 
-seed.py               # Data loading script
-docker-compose.yml    # Docker orchestration
-Dockerfile           # Application container
+seed.py                # Data loading script
+docker-compose.yml     # Docker orchestration
+Dockerfile             # Application container
 ```
 
 ## Dataset
@@ -166,6 +137,12 @@ embedding_model = "sentence-transformers/all-MiniLM-L6-v2"
 vector_dim = 384
 ```
 
+## Evaluation
+
+In this repo you will see a folder for `evaluation/`. In this folder we include a `grid_study` from the [redis-retrieval-optimizer](https://pypi.org/project/redis-retrieval-optimizer/). This is a helper package to help you quickly evaluate the tradeoffs in app memory, accuracy, and speed with the retrieval aspects of RAG.
+
+This package can be used on your own custom data to maximize performance and you can see an example of how to implement that [here](https://github.com/redis-applied-ai/redis-retrieval-optimizer/blob/main/docs/examples/grid_study/01_custom_grid_study.ipynb)
+
 ## Development
 
 ### Project Structure
@@ -181,28 +158,6 @@ vector_dim = 384
 2. **Different models**: Modify embedding model in `config.py`
 3. **Custom datasets**: Modify `seed.py` for new data sources
 
-
-## Production Deployment
-
-### Docker Deployment
-
-```dockerfile
-FROM python:3.9-slim
-
-# Install uv
-RUN pip install uv
-
-# Copy project
-COPY . /app
-WORKDIR /app
-
-# Install dependencies
-RUN uv sync --locked
-
-# Run app
-CMD ["streamlit", "run", "app/main.py", "--server.port=8501", "--server.address=0.0.0.0"]
-```
-
 ### Environment Variables
 
 Required for production:
@@ -210,13 +165,6 @@ Required for production:
 OPENAI_API_KEY=your_production_key
 REDIS_URL=redis://user:password@your_redis_host:6379
 ```
-
-### Scaling Considerations
-
-- **Redis clustering**: For larger datasets
-- **Async processing**: For high-throughput scenarios  
-- **Model optimization**: GPU acceleration for embeddings
-- **Caching layers**: Redis for response caching
 
 ## Technical Details
 

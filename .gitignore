@@ -1,5 +1,6 @@
 # Data files
 beir_datasets/
+evaluation/data/
 *.jsonl
 *.tsv
 
