@@ -102,14 +102,12 @@ Adjust RRF parameters in the sidebar:
 ## Architecture
 
 ```
-```
 app/
 ├── config.py          # Configuration management
 ├── auto_seed.py       # Auto-seeding with BEIR data
 ├── rrf_search.py      # RRF implementation & search engine
 ├── rag_engine.py      # RAG pipeline with OpenAI
 └── main.py            # Streamlit interface
-```
 
 seed.py                # Data loading script
 docker-compose.yml     # Docker orchestration
